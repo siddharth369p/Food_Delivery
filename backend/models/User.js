@@ -5,19 +5,20 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, unique: true, required: true },
   password: { type: String },
-  isChef: { type: Boolean, default: false },
-  googleId: { type: String, default: null }
-});
+  role: { type: String, default: "user" },
+  isGoogleAccount: { type: Boolean, default: false },
+}, { timestamps: true });
 
-// Password encryption
 userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
-  this.password = await bcrypt.hash(this.password, 10);
+  if (this.password) {
+    this.password = await bcrypt.hash(this.password, 10);
+  }
   next();
 });
 
 userSchema.methods.comparePassword = async function (enteredPassword) {
-  return await bcrypt.compare(enteredPassword, this.password);
+  return bcrypt.compare(enteredPassword, this.password);
 };
 
 const User = mongoose.model("User", userSchema);

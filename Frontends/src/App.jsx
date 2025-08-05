@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
-// Pages
 import Home from "./pages/Home";
 import Veg from "./pages/Veg";
 import NonVegMeals from "./pages/NonVegMeals";
@@ -14,64 +15,75 @@ import Signup from "./pages/Signup";
 import TodaysMeals from "./components/TodaysMeals";
 import Cart from "./pages/Cart";
 import ChefDashboard from "./pages/ChefDashboard";
+import OrderConfirmation from "./pages/OrderConfirmation";
 import AdminDashboard from "./pages/AdminDashboard";
 import UserDashboard from "./pages/UserDashboard";
-import BestSellingMeals from "./components/BestSellingMeals";
 
 import "./App.css";
 
 function App() {
-  const location = useLocation();
-
+  // ✅ Cart state with localStorage support
   const [cart, setCart] = useState(() => {
-    try {
-      const storedCart = localStorage.getItem("cart");
-      return storedCart ? JSON.parse(storedCart) : [];
-    } catch (error) {
-      console.error("Error parsing cart from localStorage", error);
-      return [];
-    }
+    const storedCart = localStorage.getItem("cart");
+    return storedCart ? JSON.parse(storedCart) : [];
   });
 
-  const [user] = useState(() => {
-    try {
-      const storedUser = localStorage.getItem("user");
-      return storedUser ? JSON.parse(storedUser) : null;
-    } catch (error) {
-      console.error("Error parsing user from localStorage", error);
-      return null;
-    }
-  });
-
+  // ✅ Save to localStorage on cart change
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
+  // ✅ Add to cart with quantity logic
   const handleAddToCart = (meal) => {
-    setCart((prevCart) => [...prevCart, meal]);
-    console.log(`${meal.name} added to cart!`);
+    setCart((prevCart) => {
+      const existingItem = prevCart.find((item) => item.title === meal.title);
+      if (existingItem) {
+        return prevCart.map((item) =>
+          item.title === meal.title
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      } else {
+        return [...prevCart, { ...meal, quantity: 1 }];
+      }
+    });
+
+    toast.success(`${meal.title} added to cart!`);
   };
 
+  // ✅ Remove item by index
   const handleRemoveFromCart = (index) => {
     setCart((prevCart) => prevCart.filter((_, i) => i !== index));
+    toast.info("Item removed from cart.");
   };
 
-  const handleClearCart = () => setCart([]);
+  // ✅ Clear cart
+  const handleClearCart = () => {
+    if (window.confirm("Are you sure you want to clear the cart?")) {
+      setCart([]);
+      toast.warn("Cart cleared!");
+    }
+  };
 
-  const cartItemCount = cart.length;
+  // ✅ Update item quantity
+  const updateQuantity = (index, newQuantity) => {
+    if (newQuantity <= 0) {
+      handleRemoveFromCart(index);
+    } else {
+      setCart((prevCart) =>
+        prevCart.map((item, i) =>
+          i === index ? { ...item, quantity: newQuantity } : item
+        )
+      );
+    }
+  };
 
-  const RequireAuth = ({ children }) =>
-    user ? children : <Navigate to="/login" state={{ from: location.pathname }} replace />;
-
-  const RequireChef = ({ children }) =>
-    user?.role === "chef" ? children : <Navigate to="/login" replace />;
-
-  const RequireAdmin = ({ children }) =>
-    user?.role === "admin" ? children : <Navigate to="/login" replace />;
+  const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <div className="app">
       <Navbar cartItemCount={cartItemCount} />
+
       <main className="main-content">
         <Routes>
           <Route path="/" element={<Home handleAddToCart={handleAddToCart} />} />
@@ -80,22 +92,27 @@ function App() {
           <Route path="/chefs" element={<TopChefs />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/bestselling" element={<BestSellingMeals handleAddToCart={handleAddToCart} />} />
+          <Route path="/chef-dashboard" element={<ChefDashboard />} />
+          <Route path="/admin-dashboard" element={<AdminDashboard />} />
+          <Route path="/user-dashboard" element={<UserDashboard />} />
           <Route path="/meals" element={<TodaysMeals handleAddToCart={handleAddToCart} />} />
-          <Route path="/cart" element={
-            <Cart
-              cartItems={cart}
-              removeFromCart={handleRemoveFromCart}
-              clearCart={handleClearCart}
-            />
-          } />
-
-          <Route path="/user-dashboard" element={<RequireAuth><UserDashboard /></RequireAuth>} />
-          <Route path="/chef-dashboard" element={<RequireChef><ChefDashboard /></RequireChef>} />
-          <Route path="/admin-dashboard" element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
+          <Route
+            path="/cart"
+            element={
+              <Cart
+                cartItems={cart}
+                removeFromCart={handleRemoveFromCart}
+                clearCart={handleClearCart}
+                updateQuantity={updateQuantity}
+              />
+            }
+          />
+          <Route path="/order-confirmation" element={<OrderConfirmation />} />
         </Routes>
       </main>
+
       <Footer />
+      <ToastContainer position="top-right" autoClose={2000} />
     </div>
   );
 }

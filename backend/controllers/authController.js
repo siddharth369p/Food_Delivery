@@ -5,33 +5,31 @@ import { OAuth2Client } from "google-auth-library";
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
-// Helper function to generate JWT
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 };
 
-// ==========================
-// 📌 Register New User
-// ==========================
 export const registerUser = async (req, res) => {
   const { name, email, password } = req.body;
-
   try {
-    const userExists = await User.findOne({ email });
-    if (userExists)
-      return res.status(400).json({ message: "User already exists" });
+    if (!email || !password || !name) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
 
-    const newUser = await User.create({
-      name,
-      email,
-      password,
-    });
+    const userExists = await User.findOne({ email });
+    if (userExists) {
+      return res.status(400).json({ message: "User already exists" });
+    }
+
+    const newUser = new User({ name, email, password });
+    await newUser.save();
 
     res.status(201).json({
       user: {
         _id: newUser._id,
         name: newUser.name,
         email: newUser.email,
+        role: newUser.role,
       },
       token: generateToken(newUser._id),
     });
@@ -40,44 +38,40 @@ export const registerUser = async (req, res) => {
   }
 };
 
-// ==========================
-// 📌 User Login (Email/Password)
-// ==========================
-
 export const loginUser = async (req, res) => {
   const { email, password } = req.body;
-
   try {
-    // 1. Check if user exists
+    if (!email || !password) {
+      return res.status(400).json({ message: "Email and password are required" });
+    }
+
     const user = await User.findOne({ email });
-    if (!user) {
+    if (!user || !user.password) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
-    // 2. Compare password
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
-    // 3. Generate token (optional)
-    const token = jwt.sign({ id: user._id }, "your_jwt_secret", {
-      expiresIn: "7d",
+    res.status(200).json({
+      message: "Login successful",
+      token: generateToken(user._id),
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
     });
-
-    res.status(200).json({ message: "Login successful", token, user });
   } catch (error) {
-    console.error("Login error:", error);
-    res.status(500).json({ message: "Something went wrong" });
+    res.status(500).json({ message: "Something went wrong", error: error.message });
   }
 };
 
-// ==========================
-// 📌 Google Login
-// ==========================
 export const googleLogin = async (req, res) => {
   const { token, email, name } = req.body;
-
   try {
     const ticket = await client.verifyIdToken({
       idToken: token,
@@ -85,19 +79,19 @@ export const googleLogin = async (req, res) => {
     });
 
     const payload = ticket.getPayload();
-
     if (payload.email !== email) {
       return res.status(401).json({ message: "Email mismatch in Google token" });
     }
 
     let user = await User.findOne({ email });
-
     if (!user) {
-      user = await User.create({
+      user = new User({
         name,
         email,
-        password: "google_login",
+        password: null,
+        isGoogleAccount: true,
       });
+      await user.save();
     }
 
     res.status(200).json({
@@ -105,6 +99,7 @@ export const googleLogin = async (req, res) => {
         _id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role,
       },
       token: generateToken(user._id),
     });

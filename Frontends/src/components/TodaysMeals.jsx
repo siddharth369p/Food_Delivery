@@ -1,12 +1,13 @@
+// TodaysMeals.jsx
 import React, { useEffect, useState } from "react";
 import BASE_URL from "../api/api";
 import "../styles/TodaysMeals.css";
 
-const TodaysMeals = ({ addToCart }) => {
+const TodaysMeals = ({ handleAddToCart }) => {
   const [meals, setMeals] = useState([]);
 
   useEffect(() => {
-    fetch(`${BASE_URL}/meals`) // or use full URL if BASE_URL isn't working
+    fetch(`${BASE_URL}/meals`)
       .then(res => res.json())
       .then(data => setMeals(data))
       .catch(err => console.error("Failed to fetch meals:", err));
@@ -30,7 +31,7 @@ const TodaysMeals = ({ addToCart }) => {
               <span className="price">₹{meal.price}</span>
               <button
                 className="order-btn"
-                onClick={() => addToCart(meal)}
+                onClick={() => handleAddToCart(meal)}
                 aria-label={`Add ${meal.title} to cart`}
               >
                 Add to Cart

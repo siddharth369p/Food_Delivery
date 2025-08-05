@@ -4,58 +4,67 @@ import '../styles/BestSellingMeals.css';
 const BestSellingMeals = ({ handleAddToCart }) => {
   const meals = [
     {
-      name: 'Paneer Butter Masala',
-      img: '/images/paneer.jpeg',
+      title: 'Paneer Butter Masala',
+      image: '/images/paneer.jpeg',
       price: 180,
-      alt: 'Creamy Paneer Butter Masala served with coriander garnish'
+      description: 'Creamy Paneer Butter Masala served with coriander garnish',
+      alt: 'Creamy Paneer Butter Masala'
     },
     {
-      name: 'Chicken Biryani',
-      img: '/images/biryani.webp',
+      title: 'Chicken Biryani',
+      image: '/images/biryani.webp',
       price: 220,
-      alt: 'Aromatic Chicken Biryani served with raita'
+      description: 'Aromatic Chicken Biryani served with raita',
+      alt: 'Aromatic Chicken Biryani'
     },
     {
-      name: 'Veg Thali Combo',
-      img: '/images/thali.webp',
+      title: 'Veg Thali Combo',
+      image: '/images/thali.webp',
       price: 150,
-      alt: 'Full vegetarian thali with rice, roti, dal, and curry'
+      description: 'Full vegetarian thali with rice, roti, dal, and curry',
+      alt: 'Veg Thali Combo'
     },
     {
-      name: 'Masala Dosa',
-      img: '/images/dosa.webp',
+      title: 'Masala Dosa',
+      image: '/images/dosa.webp',
       price: 100,
-      alt: 'Crispy Masala Dosa served with coconut chutney and sambar'
+      description: 'Crispy Masala Dosa with chutney and sambar',
+      alt: 'Masala Dosa'
     },
     {
-      name: 'Chole Bhature',
-      img: '/images/chole.webp',
+      title: 'Chole Bhature',
+      image: '/images/chole.webp',
       price: 120,
-      alt: 'Spicy Chole with fluffy Bhature on a plate'
+      description: 'Spicy Chole with fluffy Bhature',
+      alt: 'Chole Bhature'
     },
     {
-      name: 'Butter Chicken',
-      img: '/images/biryani.webp',
+      title: 'Butter Chicken',
+      image: '/images/biryani.webp',
       price: 200,
-      alt: 'Rich Butter Chicken with cream and butter topping'
+      description: 'Rich Butter Chicken with cream and butter topping',
+      alt: 'Butter Chicken'
     },
     {
-      name: 'Fried Rice & Manchurian',
-      img: '/images/manchurian.webp',
+      title: 'Fried Rice & Manchurian',
+      image: '/images/manchurian.webp',
       price: 160,
-      alt: 'Chinese Fried Rice served with Manchurian balls in gravy'
+      description: 'Fried Rice with Manchurian balls in gravy',
+      alt: 'Fried Rice & Manchurian'
     },
     {
-      name: 'Cheese Pizza',
-      img: '/images/pizza.webp',
+      title: 'Cheese Pizza',
+      image: '/images/pizza.webp',
       price: 180,
-      alt: 'Cheesy Margherita Pizza fresh from the oven'
+      description: 'Cheesy Margherita Pizza fresh from the oven',
+      alt: 'Cheese Pizza'
     },
     {
-      name: 'Rajma Chawal',
-      img: '/images/rajma.webp',
+      title: 'Rajma Chawal',
+      image: '/images/rajma.webp',
       price: 130,
-      alt: 'Punjabi-style Rajma served with steamed basmati rice'
+      description: 'Punjabi-style Rajma with basmati rice',
+      alt: 'Rajma Chawal'
     }
   ];
 
@@ -65,8 +74,8 @@ const BestSellingMeals = ({ handleAddToCart }) => {
       <div className="meals-container">
         {meals.map((meal, index) => (
           <div key={index} className="meal-card">
-            <img src={meal.img} alt={meal.alt} className="meal-img" />
-            <h3>{meal.name}</h3>
+            <img src={meal.image} alt={meal.alt} className="meal-img" />
+            <h3>{meal.title}</h3>
             <p className="price">₹{meal.price}</p>
             <button className="buy-btn" onClick={() => handleAddToCart(meal)}>
               Add to Cart
